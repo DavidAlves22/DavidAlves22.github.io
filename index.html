@@ -47,7 +47,14 @@ main{max-width:1200px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-tem
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .card:hover .cover img{transform:scale(1.05)}
 .cover video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
-.card:hover .cover video{opacity:1}
+.card:hover .cover video,.card.tocando .cover video{opacity:1}
+.vbtn{position:absolute;right:14px;bottom:14px;z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff55;background:#05060c99;backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;transition:.2s}
+.vbtn:hover{background:#fff;color:#111;transform:scale(1.08)}
+.vbtn svg{width:22px;height:22px}
+.vbtn .pausa{display:none}
+.card.tocando .vbtn .cam{display:none}
+.card.tocando .vbtn .pausa{display:block}
+.card.tocando .vbtn{background:#fff;color:#111}
 .shade{position:absolute;inset:0;background:linear-gradient(to top,#05060cf2 0,#05060c99 35%,transparent 65%)}
 .info{position:relative;margin-top:auto;padding:18px}
 .info h3{font-size:21px;font-weight:800}
@@ -119,13 +126,24 @@ g.innerHTML=JOGOS.map((j,n)=>(j.grupo==='amigo'&&JOGOS[n-1]?.grupo!=='amigo'?cab
     ${j.novo?'<span class="badge">NOVO</span>':''}${j.url&&j.url!=='#'?'<span class="led" title="O servidor acorda quando você abrir o jogo"></span>':''}${j.soon?'<span class="lock">🔒</span>':''}
     <div class="cover">${j.capa?`<img src="${j.capa}" alt="${j.nome}" loading="lazy">`:ICONES[j.icone]}${j.video?`<video src="${j.video}" muted loop playsinline preload="none"></video>`:''}</div>
     <div class="shade"></div>
+    ${j.video?'<button class="vbtn" type="button" title="Ver o vídeo" aria-label="Ver o vídeo do jogo"><svg class="cam" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M17 10l5-3v10l-5-3z"/></svg><svg class="pausa" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>':''}
     <div class="info"><h3>${j.nome}</h3>
       <div class="tags">${j.tags.map(t=>`<b>${t}</b>`).join('')}${j.soon?'<b>Em breve</b>':''}</div>
       ${j.soon?'':'<span class="play">▶ Jogar agora</span>'}</div>
   </a>`).join('');
 // vídeo toca no hover
+// Também há um botão de vídeo no canto do card (no celular não existe hover): toca ou pausa sem abrir o jogo.
+const parar=c=>{const v=c.querySelector('video');if(!v)return;c.classList.remove('tocando');v.pause();v.currentTime=0};
 document.querySelectorAll('.card').forEach(c=>{const v=c.querySelector('video');if(!v)return;
-  c.onmouseenter=()=>v.play();c.onmouseleave=()=>{v.pause();v.currentTime=0}});
+  c.onmouseenter=()=>v.play().catch(()=>{});
+  c.onmouseleave=()=>{if(!c.classList.contains('tocando')){v.pause();v.currentTime=0}};
+  c.querySelector('.vbtn').onclick=e=>{
+    e.preventDefault();e.stopPropagation();
+    if(c.classList.contains('tocando'))return parar(c);
+    document.querySelectorAll('.card.tocando').forEach(parar); // um vídeo por vez
+    c.classList.add('tocando');
+    v.play().catch(()=>parar(c));
+  }});
 // ===== Status dos servidores =====
 // O plano grátis do Render dorme após ~15 min sem visita. Abrir a página do hub NÃO acorda nenhum servidor (para não gastar as horas grátis):
 // só o jogo que a pessoa aponta/toca ganha um aquecimento antecipado, e o clique no card abre o jogo, que acorda o servidor de qualquer jeito.
@@ -163,7 +181,7 @@ for(const a of alvos){
   let espera=null;
   card.addEventListener('mouseenter',()=>{espera=setTimeout(()=>acordar(a),700)});
   card.addEventListener('mouseleave',()=>clearTimeout(espera));
-  for(const ev of ['focus','touchstart'])card.addEventListener(ev,()=>acordar(a),{passive:true});
+  for(const ev of ['focus','touchstart'])card.addEventListener(ev,e=>{if(!e.target.closest?.('.vbtn'))acordar(a)},{passive:true}); // tocar no botão de vídeo não acorda o servidor
 }
 
 // ===== App instalável (só o portal é instalável; os jogos abrem dentro dele) =====
