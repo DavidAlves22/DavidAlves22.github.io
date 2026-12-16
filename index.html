@@ -33,7 +33,7 @@ header{max-width:1200px;margin:0 auto;padding:28px 24px 8px;display:flex;align-i
 .hero h1{font-size:clamp(32px,5vw,56px);line-height:1.05;font-weight:900;max-width:760px}
 .hero h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
 .hero p{color:var(--mut);margin-top:14px;font-size:18px;max-width:600px}
-main{max-width:1200px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+main{max-width:1200px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);aspect-ratio:3/4;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .25s,box-shadow .25s,border-color .25s}
 .card.big{grid-column:span 2;aspect-ratio:auto;grid-row:span 1}
 .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px #000a,0 0 0 1px var(--c1);border-color:var(--c1)}
@@ -84,7 +84,7 @@ const ICONES = {
   caixa:'<svg viewBox="0 0 100 100"><path d="M50 10l38 20v40L50 90 12 70V30z" fill="#fff"/><path d="M12 30l38 20 38-20M50 50v40" stroke="#555" stroke-width="4" fill="none"/></svg>'
 };
 const JOGOS = [
-  {nome:'Último Feixe',  icone:'raio',    c1:'#ff3d71', c2:'#5b1a8f', tags:['Online','Mira laser','2–20 jogadores'], url:'https://ultimo-feixe.onrender.com/', destaque:true, capa:'midia/ultimo-feixe.png', video:'midia/ultimo-feixe.webm'},
+  {nome:'Último Feixe',  icone:'raio',    c1:'#ff3d71', c2:'#5b1a8f', tags:['Online','Mira laser','2–20 jogadores'], url:'https://ultimo-feixe.onrender.com/', capa:'midia/ultimo-feixe.png', video:'midia/ultimo-feixe.webm'},
   {nome:'Arena de Demolição', icone:'carro', c1:'#ff9f1c', c2:'#b3261e', tags:['Online','Carros','Arena · Corrida · Futebol','Até 20'], url:'https://arena-demolicao.onrender.com', capa:'midia/arena-demolicao.png', video:'midia/arena-demolicao.webm'},
   {nome:'Arena Heróis',  icone:'espada',  c1:'#27d3c3', c2:'#1d4ed8', tags:['Online','7 classes','Times','Até 20'], url:'https://arena-herois.onrender.com/', capa:'midia/arena-herois.png', video:'midia/arena-herois.webm'},
   {nome:'Pinguins no Gelo', icone:'pinguim', c1:'#5ec8ff', c2:'#2b3a9f', tags:['Online','Turnos simultâneos','Até 20'], url:'https://pinguins-gelo.onrender.com/', capa:'midia/pinguins.png', video:'midia/pinguins.webm'},
