@@ -34,6 +34,9 @@ header{max-width:1200px;margin:0 auto;padding:28px 24px 8px;display:flex;align-i
 .hero h1{font-size:clamp(32px,5vw,56px);line-height:1.05;font-weight:900;max-width:760px}
 .hero h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
 .hero p{color:var(--mut);margin-top:14px;font-size:18px;max-width:600px}
+.sec{grid-column:1/-1;margin-top:18px;padding-top:22px;border-top:1px solid var(--line)}
+.sec h2{font-size:24px;font-weight:800}
+.sec p{color:var(--mut);margin-top:6px;font-size:15px}
 main{max-width:1200px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);aspect-ratio:3/4;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .25s,box-shadow .25s,border-color .25s}
 .card.big{grid-column:span 2;aspect-ratio:auto;grid-row:span 1}
@@ -82,7 +85,15 @@ const ICONES = {
   espada:'<svg viewBox="0 0 100 100"><path d="M78 8l14 14-44 44-8-8zM30 60l10 10-14 14-10-10zM22 68l-10 20 20-10z" fill="#fff"/></svg>',
   pinguim:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="28" ry="36" fill="#fff"/><ellipse cx="50" cy="62" rx="17" ry="26" fill="#cfe3ff"/><circle cx="41" cy="36" r="4" fill="#111"/><circle cx="59" cy="36" r="4" fill="#111"/><path d="M44 44h12l-6 8z" fill="#ffa500"/></svg>',
   piso:'<svg viewBox="0 0 100 100"><g fill="#fff"><rect x="8" y="8" width="38" height="38" rx="6"/><rect x="54" y="8" width="38" height="38" rx="6" opacity=".4"/><rect x="8" y="54" width="38" height="38" rx="6" opacity=".4"/><rect x="54" y="54" width="38" height="38" rx="6"/></g></svg>',
-  caixa:'<svg viewBox="0 0 100 100"><path d="M50 10l38 20v40L50 90 12 70V30z" fill="#fff"/><path d="M12 30l38 20 38-20M50 50v40" stroke="#555" stroke-width="4" fill="none"/></svg>'
+  caixa:'<svg viewBox="0 0 100 100"><path d="M50 10l38 20v40L50 90 12 70V30z" fill="#fff"/><path d="M12 30l38 20 38-20M50 50v40" stroke="#555" stroke-width="4" fill="none"/></svg>',
+  tinta:'<svg viewBox="0 0 100 100"><path d="M50 8C36 30 22 44 22 62a28 28 0 0 0 56 0C78 44 64 30 50 8z" fill="#fff"/><circle cx="40" cy="64" r="6" fill="#0003"/></svg>',
+  bola:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/><path d="M14 38q36 14 72 0M14 62q36-14 72 0M50 10v80" stroke="#0004" stroke-width="4" fill="none"/></svg>',
+  balao:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="40" rx="26" ry="32" fill="#fff"/><path d="M44 72h12l-6 8z" fill="#fff"/><path d="M50 80q-8 8 0 18" stroke="#fff" stroke-width="3" fill="none"/></svg>',
+  palito:'<svg viewBox="0 0 100 100"><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><circle cx="50" cy="22" r="11"/><path d="M50 33v32M50 44l-22 14M50 44l24-10M50 65l-16 26M50 65l20 24"/></g></svg>',
+  vento:'<svg viewBox="0 0 100 100"><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M10 38h50a12 12 0 1 0-12-12"/><path d="M10 58h70a12 12 0 1 1-12 12"/><path d="M10 78h30"/></g></svg>',
+  robo:'<svg viewBox="0 0 100 100"><rect x="22" y="28" width="56" height="48" rx="10" fill="#fff"/><circle cx="38" cy="50" r="7" fill="#222"/><circle cx="62" cy="50" r="7" fill="#222"/><rect x="38" y="64" width="24" height="5" rx="2" fill="#222"/><path d="M50 28V14" stroke="#fff" stroke-width="5"/><circle cx="50" cy="12" r="6" fill="#fff"/></svg>',
+  morro:'<svg viewBox="0 0 100 100"><path d="M4 86 38 30l16 24 14-18 28 50z" fill="#fff"/><path d="M38 30l8 12-8 4-8-4z" fill="#0003"/></svg>',
+  macaco:'<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="30" fill="#fff"/><circle cx="20" cy="54" r="11" fill="#fff"/><circle cx="80" cy="54" r="11" fill="#fff"/><ellipse cx="50" cy="62" rx="18" ry="14" fill="#cfe3ff"/><circle cx="40" cy="48" r="4" fill="#222"/><circle cx="60" cy="48" r="4" fill="#222"/></svg>'
 };
 const JOGOS = [
   {nome:'Último Feixe',  icone:'raio',    c1:'#ff3d71', c2:'#5b1a8f', tags:['Online','Mira laser','2–20 jogadores'], url:'https://ultimo-feixe.onrender.com/', capa:'midia/ultimo-feixe.png', video:'midia/ultimo-feixe.webm'},
@@ -90,10 +101,20 @@ const JOGOS = [
   {nome:'Arena Heróis',  icone:'espada',  c1:'#27d3c3', c2:'#1d4ed8', tags:['Online','7 classes','Times','Até 20'], url:'https://arena-herois.onrender.com/', capa:'midia/arena-herois.png', video:'midia/arena-herois.webm'},
   {nome:'Pinguins no Gelo', icone:'pinguim', c1:'#5ec8ff', c2:'#2b3a9f', tags:['Online','Turnos simultâneos','Até 20'], url:'https://pinguins-gelo.onrender.com/', capa:'midia/pinguins.png', video:'midia/pinguins.webm'},
   {nome:'Piso Mortal',   icone:'piso',    c1:'#a78bfa', c2:'#3b1d7a', tags:['Online','Party','Até 20 jogadores'], url:'https://memoria-mortal.onrender.com/', capa:'midia/piso-mortal.png', video:'midia/piso-mortal.webm', novo:true},
-  {nome:'Caixa Assassina', icone:'caixa', c1:'#f87171', c2:'#7f1d1d', tags:['Online','Deathmatch','Até 20 jogadores'], url:'https://caixa-assassina.onrender.com/', capa:'midia/caixa-assassina.png', video:'midia/caixa-assassina.webm', novo:true}
+  {nome:'Caixa Assassina', icone:'caixa', c1:'#f87171', c2:'#7f1d1d', tags:['Online','Deathmatch','Até 20 jogadores'], url:'https://caixa-assassina.onrender.com/', capa:'midia/caixa-assassina.png', video:'midia/caixa-assassina.webm', novo:true},
+  // ---- Jogos de integração (de um amigo). Capas e textos virão do hub dele: https://jogos-hub.onrender.com/ ----
+  {grupo:'amigo', nome:'Guerra de Tinta', icone:'tinta', c1:'#ff5ea8', c2:'#5b21b6', tags:['Online','Paintball em equipes'], url:'https://jogos-tinta.onrender.com/'},
+  {grupo:'amigo', nome:'Bola Queimada', icone:'bola', c1:'#ff8a3d', c2:'#b91c1c', tags:['Online','Acerte os adversários'], url:'https://jogos-queimada.onrender.com/'},
+  {grupo:'amigo', nome:'Arco e Balão', icone:'balao', c1:'#4ade80', c2:'#0f766e', tags:['Online','Estoure os balões dos outros'], url:'https://jogos-baloes.onrender.com/'},
+  {grupo:'amigo', nome:'Luta de Palitos', icone:'palito', c1:'#f5b942', c2:'#7c2d12', tags:['Online','Kung fu de boneco de palito'], url:'https://jogos-luta.onrender.com/'},
+  {grupo:'amigo', nome:'Guerra de Ar', icone:'vento', c1:'#67e8f9', c2:'#1e40af', tags:['Online','Sopre os outros para fora'], url:'https://jogos-ar.onrender.com/'},
+  {grupo:'amigo', nome:'Arena de Robôs', icone:'robo', c1:'#a3e635', c2:'#365314', tags:['Online','Programe com blocos'], url:'https://jogos-robos.onrender.com/'},
+  {grupo:'amigo', nome:'Morro Acima', icone:'morro', c1:'#fb923c', c2:'#78350f', tags:['Online','Corrida em morros'], url:'https://jogos-corrida.onrender.com/'},
+  {grupo:'amigo', nome:'Macacos na Árvore', icone:'macaco', c1:'#facc15', c2:'#166534', tags:['Online','Suba e roube a banana'], url:'https://jogos-macaco.onrender.com/'}
 ];
 const g=document.getElementById('grade');
-g.innerHTML=JOGOS.map(j=>`
+const cabecalho='<div class="sec"><h2>Jogos de integração</h2><p>Criados por um amigo. Abrem em uma nova aba.</p></div>';
+g.innerHTML=JOGOS.map((j,n)=>(j.grupo==='amigo'&&JOGOS[n-1]?.grupo!=='amigo'?cabecalho:'')+`
   <a class="card ${j.destaque?'big':''} ${j.soon?'soon':''}" style="--c1:${j.c1};--c2:${j.c2}" ${j.soon?'':`href="${j.url}" target="_blank" rel="noopener"`}>
     ${j.novo?'<span class="badge">NOVO</span>':''}${j.url&&j.url!=='#'?'<span class="led" title="O servidor acorda quando você abrir o jogo"></span>':''}${j.soon?'<span class="lock">🔒</span>':''}
     <div class="cover">${j.capa?`<img src="${j.capa}" alt="${j.nome}" loading="lazy">`:ICONES[j.icone]}${j.video?`<video src="${j.video}" muted loop playsinline preload="none"></video>`:''}</div>
