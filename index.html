@@ -26,6 +26,8 @@ main{max-width:1200px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-tem
 .cover{position:absolute;inset:0;background:linear-gradient(160deg,var(--c1),var(--c2));display:grid;place-items:center;overflow:hidden}
 .cover svg{width:55%;max-width:200px;opacity:.9;filter:drop-shadow(0 8px 20px #0008);transition:transform .5s}
 .card:hover .cover svg{transform:scale(1.12) rotate(-4deg)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .cover img{transform:scale(1.05)}
 .cover video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
 .card:hover .cover video{opacity:1}
 .shade{position:absolute;inset:0;background:linear-gradient(to top,#05060cf2 0,#05060c99 35%,transparent 65%)}
@@ -68,10 +70,10 @@ const ICONES = {
   caixa:'<svg viewBox="0 0 100 100"><path d="M50 10l38 20v40L50 90 12 70V30z" fill="#fff"/><path d="M12 30l38 20 38-20M50 50v40" stroke="#555" stroke-width="4" fill="none"/></svg>'
 };
 const JOGOS = [
-  {nome:'Último Feixe',  icone:'raio',    c1:'#ff3d71', c2:'#5b1a8f', tags:['Online','Mira laser','2–8 jogadores'], url:'#', destaque:true, video:''},
-  {nome:'Arena de Demolição', icone:'carro', c1:'#ff9f1c', c2:'#b3261e', tags:['Online','Carros','Arena · Corrida · Futebol'], url:'https://arena-demolicao.onrender.com', video:''},
-  {nome:'Arena Heróis',  icone:'espada',  c1:'#27d3c3', c2:'#1d4ed8', tags:['Online','5 classes','Times'], url:'#', video:''},
-  {nome:'Pinguins no Gelo', icone:'pinguim', c1:'#5ec8ff', c2:'#2b3a9f', tags:['Online','Turnos simultâneos','Party'], url:'#', video:'', novo:true},
+  {nome:'Último Feixe',  icone:'raio',    c1:'#ff3d71', c2:'#5b1a8f', tags:['Online','Mira laser','2–8 jogadores'], url:'#', destaque:true, capa:'midia/ultimo-feixe.png', video:'midia/ultimo-feixe.webm'},
+  {nome:'Arena de Demolição', icone:'carro', c1:'#ff9f1c', c2:'#b3261e', tags:['Online','Carros','Arena · Corrida · Futebol'], url:'https://arena-demolicao.onrender.com', capa:'midia/arena-demolicao.png', video:'midia/arena-demolicao.webm'},
+  {nome:'Arena Heróis',  icone:'espada',  c1:'#27d3c3', c2:'#1d4ed8', tags:['Online','7 classes','Times'], url:'#', capa:'midia/arena-herois.png', video:'midia/arena-herois.webm'},
+  {nome:'Pinguins no Gelo', icone:'pinguim', c1:'#5ec8ff', c2:'#2b3a9f', tags:['Online','Turnos simultâneos','Party'], url:'#', capa:'midia/pinguins.png', video:'midia/pinguins.webm', novo:true},
   {nome:'Piso Mortal',   icone:'piso',    c1:'#a78bfa', c2:'#3b1d7a', tags:['Party'], soon:true},
   {nome:'Caixa Assassina', icone:'caixa', c1:'#f87171', c2:'#7f1d1d', tags:['Deathmatch'], soon:true}
 ];
@@ -79,7 +81,7 @@ const g=document.getElementById('grade');
 g.innerHTML=JOGOS.map(j=>`
   <a class="card ${j.destaque?'big':''} ${j.soon?'soon':''}" style="--c1:${j.c1};--c2:${j.c2}" ${j.soon?'':`href="${j.url}" target="_blank" rel="noopener"`}>
     ${j.novo?'<span class="badge">NOVO</span>':''}${j.soon?'<span class="lock">🔒</span>':''}
-    <div class="cover">${ICONES[j.icone]}${j.video?`<video src="${j.video}" muted loop playsinline preload="none"></video>`:''}</div>
+    <div class="cover">${j.capa?`<img src="${j.capa}" alt="${j.nome}" loading="lazy">`:ICONES[j.icone]}${j.video?`<video src="${j.video}" muted loop playsinline preload="none"></video>`:''}</div>
     <div class="shade"></div>
     <div class="info"><h3>${j.nome}</h3>
       <div class="tags">${j.tags.map(t=>`<b>${t}</b>`).join('')}${j.soon?'<b>Em breve</b>':''}</div>
