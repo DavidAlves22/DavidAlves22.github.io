@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>David Games</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<meta name="theme-color" content="#0b0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="David Games">
 <style>
 :root{--bg:#0b0d14;--card:#141826;--line:#232942;--txt:#eef1ff;--mut:#8b93b5;--acc:#7c5cff;--acc2:#27d3c3}
 *{box-sizing:border-box;margin:0}
@@ -12,6 +18,10 @@ header{max-width:1200px;margin:0 auto;padding:28px 24px 8px;display:flex;align-i
 .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:.3px}
 .logo i{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-style:normal;font-size:20px;box-shadow:0 6px 24px #7c5cff55}
 .status{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;background:#ffffff0a;border:1px solid var(--line);padding:8px 14px;border-radius:99px}
+.direita{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#instalar{font:inherit;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--acc),#5b7cff);border:0;padding:9px 16px;border-radius:99px;cursor:pointer;box-shadow:0 6px 20px #7c5cff55}
+#instalar[hidden]{display:none}
+.dica-ios{position:fixed;inset:auto 16px 16px;z-index:20;background:#151a2c;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--txt);box-shadow:0 16px 40px #000a}
 .dot{width:9px;height:9px;border-radius:50%;background:#f5b942;animation:p 1.2s infinite}
 .dot.on{background:#3ddc84;animation:none}
 .dot.off{background:#ef4444;animation:none}
@@ -54,7 +64,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 24px 40px;
 <body>
 <header>
   <div class="logo"><i>🎮</i>David Games</div>
-  <div class="status"><span class="dot" id="dot"></span><span id="st">Acordando os servidores…</span></div>
+  <div class="direita"><button id="instalar" hidden>📲 Instalar o app</button><div class="status"><span class="dot" id="dot"></span><span id="st">Acordando os servidores…</span></div></div>
 </header>
 <section class="hero">
   <h1>Jogos online para jogar <span>com os amigos</span>.</h1>
@@ -74,12 +84,12 @@ const ICONES = {
   caixa:'<svg viewBox="0 0 100 100"><path d="M50 10l38 20v40L50 90 12 70V30z" fill="#fff"/><path d="M12 30l38 20 38-20M50 50v40" stroke="#555" stroke-width="4" fill="none"/></svg>'
 };
 const JOGOS = [
-  {nome:'Último Feixe',  icone:'raio',    c1:'#ff3d71', c2:'#5b1a8f', tags:['Online','Mira laser','2–8 jogadores'], url:'https://ultimo-feixe.onrender.com/', destaque:true, capa:'midia/ultimo-feixe.png', video:'midia/ultimo-feixe.webm'},
-  {nome:'Arena de Demolição', icone:'carro', c1:'#ff9f1c', c2:'#b3261e', tags:['Online','Carros','Arena · Corrida · Futebol'], url:'https://arena-demolicao.onrender.com', capa:'midia/arena-demolicao.png', video:'midia/arena-demolicao.webm'},
-  {nome:'Arena Heróis',  icone:'espada',  c1:'#27d3c3', c2:'#1d4ed8', tags:['Online','7 classes','Times'], url:'https://arena-herois.onrender.com/', capa:'midia/arena-herois.png', video:'midia/arena-herois.webm'},
-  {nome:'Pinguins no Gelo', icone:'pinguim', c1:'#5ec8ff', c2:'#2b3a9f', tags:['Online','Turnos simultâneos','Party'], url:'https://pinguins-gelo.onrender.com/', capa:'midia/pinguins.png', video:'midia/pinguins.webm'},
-  {nome:'Piso Mortal',   icone:'piso',    c1:'#a78bfa', c2:'#3b1d7a', tags:['Online','Party','Até 8 jogadores'], url:'https://memoria-mortal.onrender.com/', capa:'midia/piso-mortal.png', video:'midia/piso-mortal.webm', novo:true},
-  {nome:'Caixa Assassina', icone:'caixa', c1:'#f87171', c2:'#7f1d1d', tags:['Online','Deathmatch','Até 10 jogadores'], url:'https://caixa-assassina.onrender.com/', capa:'midia/caixa-assassina.png', video:'midia/caixa-assassina.webm', novo:true}
+  {nome:'Último Feixe',  icone:'raio',    c1:'#ff3d71', c2:'#5b1a8f', tags:['Online','Mira laser','2–20 jogadores'], url:'https://ultimo-feixe.onrender.com/', destaque:true, capa:'midia/ultimo-feixe.png', video:'midia/ultimo-feixe.webm'},
+  {nome:'Arena de Demolição', icone:'carro', c1:'#ff9f1c', c2:'#b3261e', tags:['Online','Carros','Arena · Corrida · Futebol','Até 20'], url:'https://arena-demolicao.onrender.com', capa:'midia/arena-demolicao.png', video:'midia/arena-demolicao.webm'},
+  {nome:'Arena Heróis',  icone:'espada',  c1:'#27d3c3', c2:'#1d4ed8', tags:['Online','7 classes','Times','Até 20'], url:'https://arena-herois.onrender.com/', capa:'midia/arena-herois.png', video:'midia/arena-herois.webm'},
+  {nome:'Pinguins no Gelo', icone:'pinguim', c1:'#5ec8ff', c2:'#2b3a9f', tags:['Online','Turnos simultâneos','Até 20'], url:'https://pinguins-gelo.onrender.com/', capa:'midia/pinguins.png', video:'midia/pinguins.webm'},
+  {nome:'Piso Mortal',   icone:'piso',    c1:'#a78bfa', c2:'#3b1d7a', tags:['Online','Party','Até 20 jogadores'], url:'https://memoria-mortal.onrender.com/', capa:'midia/piso-mortal.png', video:'midia/piso-mortal.webm', novo:true},
+  {nome:'Caixa Assassina', icone:'caixa', c1:'#f87171', c2:'#7f1d1d', tags:['Online','Deathmatch','Até 20 jogadores'], url:'https://caixa-assassina.onrender.com/', capa:'midia/caixa-assassina.png', video:'midia/caixa-assassina.webm', novo:true}
 ];
 const g=document.getElementById('grade');
 g.innerHTML=JOGOS.map(j=>`
@@ -124,6 +134,22 @@ async function acordar(a){
 }
 resumo();
 alvos.forEach(acordar);
+
+// ===== App instalável (só o portal é instalável; os jogos abrem dentro dele) =====
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const botaoInstalar=document.getElementById('instalar');
+let convite=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e;if(!instalado)botaoInstalar.hidden=false});
+addEventListener('appinstalled',()=>{botaoInstalar.hidden=true;convite=null});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!instalado)botaoInstalar.hidden=false;
+botaoInstalar.onclick=async()=>{
+  if(convite){convite.prompt();await convite.userChoice;convite=null;botaoInstalar.hidden=true;return}
+  if(document.querySelector('.dica-ios'))return;
+  const d=document.createElement('div');d.className='dica-ios';
+  d.innerHTML='Para instalar no iPhone: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. <button style="margin-left:8px;font:inherit;border:0;border-radius:8px;padding:4px 10px">ok</button>';
+  d.querySelector('button').onclick=()=>d.remove();document.body.append(d);
+};
 </script>
 </body>
 </html>
