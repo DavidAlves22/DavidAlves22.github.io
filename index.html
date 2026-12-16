@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>David Games</title>
+<style>
+:root{--bg:#0b0d14;--card:#141826;--line:#232942;--txt:#eef1ff;--mut:#8b93b5;--acc:#7c5cff;--acc2:#27d3c3}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 600px at 15% -10%,#1d1650 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#0b3a44 0,transparent 55%),var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{max-width:1200px;margin:0 auto;padding:28px 24px 8px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:.3px}
+.logo i{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-style:normal;font-size:20px;box-shadow:0 6px 24px #7c5cff55}
+.status{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;background:#ffffff0a;border:1px solid var(--line);padding:8px 14px;border-radius:99px}
+.dot{width:9px;height:9px;border-radius:50%;background:#f5b942;animation:p 1.2s infinite}
+.dot.on{background:#3ddc84;animation:none}
+@keyframes p{50%{opacity:.3}}
+.hero{max-width:1200px;margin:0 auto;padding:40px 24px 12px}
+.hero h1{font-size:clamp(32px,5vw,56px);line-height:1.05;font-weight:900;max-width:760px}
+.hero h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin-top:14px;font-size:18px;max-width:600px}
+main{max-width:1200px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);aspect-ratio:3/4;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .25s,box-shadow .25s,border-color .25s}
+.card.big{grid-column:span 2;aspect-ratio:auto;grid-row:span 1}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px #000a,0 0 0 1px var(--c1);border-color:var(--c1)}
+.cover{position:absolute;inset:0;background:linear-gradient(160deg,var(--c1),var(--c2));display:grid;place-items:center;overflow:hidden}
+.cover svg{width:55%;max-width:200px;opacity:.9;filter:drop-shadow(0 8px 20px #0008);transition:transform .5s}
+.card:hover .cover svg{transform:scale(1.12) rotate(-4deg)}
+.cover video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.card:hover .cover video{opacity:1}
+.shade{position:absolute;inset:0;background:linear-gradient(to top,#05060cf2 0,#05060c99 35%,transparent 65%)}
+.info{position:relative;margin-top:auto;padding:18px}
+.info h3{font-size:21px;font-weight:800}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tags b{font-weight:600;font-size:11.5px;padding:4px 9px;border-radius:99px;background:#ffffff1c;backdrop-filter:blur(6px)}
+.play{margin-top:14px;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:10px 18px;border-radius:12px;background:#fff;color:#111;opacity:0;transform:translateY(8px);transition:.25s}
+.card:hover .play{opacity:1;transform:none}
+.badge{position:absolute;top:14px;left:14px;z-index:2;font-size:11px;font-weight:800;letter-spacing:.8px;padding:5px 10px;border-radius:99px;background:var(--acc2);color:#04201d}
+.soon{filter:grayscale(.85) brightness(.55);cursor:default}
+.soon:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.soon .play{display:none}
+.lock{position:absolute;top:14px;right:14px;z-index:2;font-size:20px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 24px 40px;border-top:1px solid var(--line);max-width:1200px;margin:0 auto}
+@media(max-width:1000px){main{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){main{grid-template-columns:1fr}.card.big{grid-column:auto}.card{aspect-ratio:4/3}.play{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>🎮</i>David Games</div>
+  <div class="status"><span class="dot" id="dot"></span><span id="st">Acordando os servidores…</span></div>
+</header>
+<section class="hero">
+  <h1>Jogos online para jogar <span>com os amigos</span>.</h1>
+  <p>Sem instalar nada. Abra, chame a galera e jogue direto no navegador.</p>
+</section>
+<main id="grade"></main>
+<footer>© 2026 David Games · feito com C#, SignalR e Three.js</footer>
+
+<script>
+// ===== LISTA DE JOGOS: para adicionar um jogo, acrescente um bloco aqui =====
+const ICONES = {
+  raio:'<svg viewBox="0 0 100 100"><path d="M58 6 22 56h24l-6 38 38-52H54z" fill="#fff"/></svg>',
+  carro:'<svg viewBox="0 0 100 100"><path d="M10 62l8-22c2-5 6-8 11-8h42c5 0 9 3 11 8l8 22v14H10z" fill="#fff"/><circle cx="29" cy="76" r="10" fill="#111"/><circle cx="71" cy="76" r="10" fill="#111"/></svg>',
+  espada:'<svg viewBox="0 0 100 100"><path d="M78 8l14 14-44 44-8-8zM30 60l10 10-14 14-10-10zM22 68l-10 20 20-10z" fill="#fff"/></svg>',
+  pinguim:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="28" ry="36" fill="#fff"/><ellipse cx="50" cy="62" rx="17" ry="26" fill="#cfe3ff"/><circle cx="41" cy="36" r="4" fill="#111"/><circle cx="59" cy="36" r="4" fill="#111"/><path d="M44 44h12l-6 8z" fill="#ffa500"/></svg>',
+  piso:'<svg viewBox="0 0 100 100"><g fill="#fff"><rect x="8" y="8" width="38" height="38" rx="6"/><rect x="54" y="8" width="38" height="38" rx="6" opacity=".4"/><rect x="8" y="54" width="38" height="38" rx="6" opacity=".4"/><rect x="54" y="54" width="38" height="38" rx="6"/></g></svg>',
+  caixa:'<svg viewBox="0 0 100 100"><path d="M50 10l38 20v40L50 90 12 70V30z" fill="#fff"/><path d="M12 30l38 20 38-20M50 50v40" stroke="#555" stroke-width="4" fill="none"/></svg>'
+};
+const JOGOS = [
+  {nome:'Último Feixe',  icone:'raio',    c1:'#ff3d71', c2:'#5b1a8f', tags:['Online','Mira laser','2–8 jogadores'], url:'#', destaque:true, video:''},
+  {nome:'Arena de Demolição', icone:'carro', c1:'#ff9f1c', c2:'#b3261e', tags:['Online','Carros','Arena · Corrida · Futebol'], url:'https://arena-demolicao.onrender.com', video:''},
+  {nome:'Arena Heróis',  icone:'espada',  c1:'#27d3c3', c2:'#1d4ed8', tags:['Online','5 classes','Times'], url:'#', video:''},
+  {nome:'Pinguins no Gelo', icone:'pinguim', c1:'#5ec8ff', c2:'#2b3a9f', tags:['Online','Turnos simultâneos','Party'], url:'#', video:'', novo:true},
+  {nome:'Piso Mortal',   icone:'piso',    c1:'#a78bfa', c2:'#3b1d7a', tags:['Party'], soon:true},
+  {nome:'Caixa Assassina', icone:'caixa', c1:'#f87171', c2:'#7f1d1d', tags:['Deathmatch'], soon:true}
+];
+const g=document.getElementById('grade');
+g.innerHTML=JOGOS.map(j=>`
+  <a class="card ${j.destaque?'big':''} ${j.soon?'soon':''}" style="--c1:${j.c1};--c2:${j.c2}" ${j.soon?'':`href="${j.url}" target="_blank" rel="noopener"`}>
+    ${j.novo?'<span class="badge">NOVO</span>':''}${j.soon?'<span class="lock">🔒</span>':''}
+    <div class="cover">${ICONES[j.icone]}${j.video?`<video src="${j.video}" muted loop playsinline preload="none"></video>`:''}</div>
+    <div class="shade"></div>
+    <div class="info"><h3>${j.nome}</h3>
+      <div class="tags">${j.tags.map(t=>`<b>${t}</b>`).join('')}${j.soon?'<b>Em breve</b>':''}</div>
+      ${j.soon?'':'<span class="play">▶ Jogar agora</span>'}</div>
+  </a>`).join('');
+// vídeo toca no hover
+document.querySelectorAll('.card').forEach(c=>{const v=c.querySelector('video');if(!v)return;
+  c.onmouseenter=()=>v.play();c.onmouseleave=()=>{v.pause();v.currentTime=0}});
+// simulação do selo de status (na versão real: fetch "acordando" cada servidor)
+setTimeout(()=>{document.getElementById('dot').classList.add('on');document.getElementById('st').textContent='Servidores online'},2500);
+</script>
+</body>
+</html>
