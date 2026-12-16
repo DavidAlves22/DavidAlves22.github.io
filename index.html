@@ -25,7 +25,8 @@ header{max-width:1200px;margin:0 auto;padding:28px 24px 8px;display:flex;align-i
 .dot{width:9px;height:9px;border-radius:50%;background:#f5b942;animation:p 1.2s infinite}
 .dot.on{background:#3ddc84;animation:none}
 .dot.off{background:#ef4444;animation:none}
-.led{position:absolute;top:16px;right:16px;z-index:2;width:11px;height:11px;border-radius:50%;background:#f5b942;box-shadow:0 0 0 3px #0006;animation:p 1.2s infinite}
+.led{position:absolute;top:16px;right:16px;z-index:2;width:11px;height:11px;border-radius:50%;background:#8a8fa3;box-shadow:0 0 0 3px #0006}
+.led.wait{background:#f5b942;animation:p 1.2s infinite}
 .led.on{background:#3ddc84;animation:none}
 .led.off{background:#ef4444;animation:none}
 @keyframes p{50%{opacity:.3}}
@@ -64,7 +65,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px 24px 40px;
 <body>
 <header>
   <div class="logo"><i>🎮</i>David Games</div>
-  <div class="direita"><button id="instalar" hidden>📲 Instalar o app</button><div class="status"><span class="dot" id="dot"></span><span id="st">Acordando os servidores…</span></div></div>
+  <div class="direita"><button id="instalar" hidden>📲 Instalar o app</button><div class="status"><span class="dot" id="dot"></span><span id="st">Cada servidor acorda só quando você escolhe o jogo</span></div></div>
 </header>
 <section class="hero">
   <h1>Jogos online para jogar <span>com os amigos</span>.</h1>
@@ -94,7 +95,7 @@ const JOGOS = [
 const g=document.getElementById('grade');
 g.innerHTML=JOGOS.map(j=>`
   <a class="card ${j.destaque?'big':''} ${j.soon?'soon':''}" style="--c1:${j.c1};--c2:${j.c2}" ${j.soon?'':`href="${j.url}" target="_blank" rel="noopener"`}>
-    ${j.novo?'<span class="badge">NOVO</span>':''}${j.url&&j.url!=='#'?'<span class="led" title="Acordando o servidor…"></span>':''}${j.soon?'<span class="lock">🔒</span>':''}
+    ${j.novo?'<span class="badge">NOVO</span>':''}${j.url&&j.url!=='#'?'<span class="led" title="O servidor acorda quando você abrir o jogo"></span>':''}${j.soon?'<span class="lock">🔒</span>':''}
     <div class="cover">${j.capa?`<img src="${j.capa}" alt="${j.nome}" loading="lazy">`:ICONES[j.icone]}${j.video?`<video src="${j.video}" muted loop playsinline preload="none"></video>`:''}</div>
     <div class="shade"></div>
     <div class="info"><h3>${j.nome}</h3>
@@ -105,35 +106,44 @@ g.innerHTML=JOGOS.map(j=>`
 document.querySelectorAll('.card').forEach(c=>{const v=c.querySelector('video');if(!v)return;
   c.onmouseenter=()=>v.play();c.onmouseleave=()=>{v.pause();v.currentTime=0}});
 // ===== Status dos servidores =====
-// O plano grátis do Render dorme após ~15 min sem visita; abrir uma requisição acorda o servidor (sem custo no plano Free).
-// Só acordamos uma vez por visita (sessionStorage) e não mais que a cada 10 min, para não gastar as horas grátis à toa.
+// O plano grátis do Render dorme após ~15 min sem visita. Abrir a página do hub NÃO acorda nenhum servidor (para não gastar as horas grátis):
+// só o jogo que a pessoa aponta/toca ganha um aquecimento antecipado, e o clique no card abre o jogo, que acorda o servidor de qualquer jeito.
+// Cada jogo é aquecido no máximo a cada 10 min por visita (sessionStorage).
 const cards=[...document.querySelectorAll('.card')];
 const alvos=JOGOS.map((j,n)=>({j,led:cards[n].querySelector('.led')})).filter(x=>x.led);
 const dot=document.getElementById('dot'), st=document.getElementById('st');
-let ok=0, fim=0;
-function resumo(){
-  if(fim<alvos.length){st.textContent='Acordando os servidores… ('+ok+'/'+alvos.length+')';return}
-  dot.className='dot '+(ok===alvos.length?'on':ok?'on':'off');
-  st.textContent=ok===alvos.length?'Todos os servidores online':ok+' de '+alvos.length+' online';
-}
 function marcar({led,j},on){
-  fim++; if(on)ok++;
   led.className='led '+(on?'on':'off');
   led.title=on?'Servidor online':'Servidor indisponível agora';
   if(on)sessionStorage.setItem('ok:'+j.url,Date.now());
-  resumo();
+  const n=alvos.filter(a=>a.led.classList.contains('on')).length;
+  dot.className='dot '+(n?'on':'');
+  st.textContent=n?n+' servidor'+(n>1?'es':'')+' acordado'+(n>1?'s':'')+' nesta visita':'Cada servidor acorda só quando você escolhe o jogo';
 }
+const acordando=new Set();
 async function acordar(a){
   const t=Number(sessionStorage.getItem('ok:'+a.j.url)||0);
   if(Date.now()-t<10*60*1000)return marcar(a,true);
-  for(let n=0;n<6;n++){
-    try{await fetch(a.j.url,{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(70000)});return marcar(a,true)}
-    catch(e){await new Promise(r=>setTimeout(r,3000))}
-  }
-  marcar(a,false);
+  if(acordando.has(a))return;
+  acordando.add(a);
+  a.led.className='led wait';a.led.title='Acordando o servidor…';
+  try{
+    for(let n=0;n<3;n++){
+      try{await fetch(a.j.url,{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(70000)});return marcar(a,true)}
+      catch(e){await new Promise(r=>setTimeout(r,3000))}
+    }
+    marcar(a,false);
+  }finally{acordando.delete(a)}
 }
-resumo();
-alvos.forEach(acordar);
+// Aquecimento só do jogo que a pessoa está prestes a abrir (mouse em cima, foco do teclado ou toque).
+for(const a of alvos){
+  const card=a.led.closest('.card');
+  // O mouse só conta se ficar parado no card (passar por cima a caminho de outro não acorda nada).
+  let espera=null;
+  card.addEventListener('mouseenter',()=>{espera=setTimeout(()=>acordar(a),700)});
+  card.addEventListener('mouseleave',()=>clearTimeout(espera));
+  for(const ev of ['focus','touchstart'])card.addEventListener(ev,()=>acordar(a),{passive:true});
+}
 
 // ===== App instalável (só o portal é instalável; os jogos abrem dentro dele) =====
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
